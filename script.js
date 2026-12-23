@@ -20,6 +20,26 @@ async function getMessages() {
 
 getMessages();
 
+async function editMessage(message) {
+    const newText = prompt("Измените сообщение", message.text);
+
+    const response = await fetch(`${url}/${message.id}`,{
+        method: "PUT",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+            username: message.username,
+            text:newText,
+            createAt: new Date().toISOString()
+        })
+    })
+
+    if(response.ok){
+        getMessages()
+    }
+}
+
 // const message = {
 //     username: "Алана",
 //     text: "Всем привет!",
@@ -64,6 +84,21 @@ function renderMessages(messages){
 
     messages.forEach(message => {
         const card = document.createElement("div");
+
+        const deleteButton = document.createElement("button")
+
+        deleteButton.textContent = "Удалить";
+
+        deleteButton.addEventListener("click",()=>{
+            deleteMessage(message.id);
+        })
+
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "Редактировать";
+        editButton.addEventListener("click", function(){
+            editMessage(message);
+        });
         const author = document.createElement("strong");
         author.textContent = message.username;
 
@@ -77,10 +112,25 @@ function renderMessages(messages){
 
         const line = document.createElement("hr");
         
-        card.append(author, text, time, line);
-
+        card.append(author, text, time);
+        
+        if(message.username === usernameInput.value){
+            card.append(editButton, deleteButton);
+        }
+        card.append(line)
+        
         messageList.append(card);
     });
+}
+
+async function deleteMessage(id) {
+    const response = await fetch(`${url}/${id}`,{
+        method:"DELETE"
+    });
+    if(response.ok){
+        getMessages();
+    }
+    
 }
 
 setInterval(getMessages, 3000);
